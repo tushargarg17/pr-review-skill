@@ -1,0 +1,17 @@
+{
+  "description": "Create .pr-review/rules.md and .pr-review/scenarios.md in a git project if they are missing",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/setup-project-files.sh\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
