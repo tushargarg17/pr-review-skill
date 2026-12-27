@@ -30,7 +30,7 @@ If `CLAUDE.md` / `AGENTS.md` are absent, infer conventions from the surrounding 
 
 ### First run: fill the project files
 
-If `.pr-review/scenarios.md` or `.pr-review/rules.md` is missing or still a blank starter (only headings and comments), fill it before reviewing:
+If `.pr-review/scenarios.md` or `.pr-review/rules.md` is missing or still a blank starter (only headings and comments), fill it before reviewing. Skip a file the PR itself adds or changes, so its version is not overwritten:
 
 - `scenarios.md`: the user flows the product really has, read from its routes, pages, navigation, permissions and tests. Format as in "Update project files".
 - `rules.md`: conventions visible in the code and config (framework versions, language, styling, data fetching, lint rules, shared components).
