@@ -5,6 +5,9 @@
     "name": "Tushar Garg",
     "url": "https://github.com/tushargarg17"
   },
+  "renames": {
+    "pr-review": "mergeproof"
+  },
   "plugins": [
     {
       "name": "mergeproof",

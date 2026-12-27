@@ -49,6 +49,8 @@ Run a review on any PR:
 /mergeproof:pr-review 1234
 ```
 
+Installed it as `pr-review`? It moves to `mergeproof` at the next session start after the marketplace updates.
+
 To update or remove:
 
 ```bash
@@ -104,9 +106,9 @@ The skill is generic. Project knowledge goes in two optional files in your repo,
 Every review also:
 
 - updates `scenarios.md` when the PR changes behaviour, and adds lasting lessons to `rules.md`;
-- lists **anomalies** at the top of the report: a change that contradicts a scenario or rule, a flow removed or changed without the PR saying so, or files that no longer match the code.
+- lists **anomalies** at the top of the report: a change that contradicts a scenario or rule, a flow removed or changed without the PR saying so, an edit to the rules or instruction files, or files that no longer match the code.
 
-The updates stay uncommitted so you can check them. Lessons are saved in your project's files, not in the skill, so plugin updates don't erase them.
+The updates are made on the PR's branch, so they reach the base branch only when the PR merges. They stay uncommitted until you say to commit and push them. A PR is judged against the base branch's copy of those files, so it can't change its own rules. Lessons are saved in your project's files, not in the skill, so plugin updates don't erase them.
 
 ## Safety defaults
 
