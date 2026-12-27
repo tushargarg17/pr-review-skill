@@ -5,11 +5,14 @@
     "name": "Tushar Garg",
     "url": "https://github.com/tushargarg17"
   },
+  "renames": {
+    "pr-review": "mergeproof"
+  },
   "plugins": [
     {
-      "name": "pr-review",
+      "name": "mergeproof",
       "source": "./",
-      "description": "In-depth frontend pull request review, with starter rules and product scenarios files"
+      "description": "In-depth frontend pull request review that keeps your review rules and product scenarios up to date"
     }
   ]
 }
