@@ -1,0 +1,15 @@
+{
+  "name": "pr-review-skill",
+  "description": "In-depth frontend pull request review for Claude Code",
+  "owner": {
+    "name": "Tushar Garg",
+    "url": "https://github.com/tushargarg17"
+  },
+  "plugins": [
+    {
+      "name": "pr-review",
+      "source": "./",
+      "description": "In-depth frontend pull request review, with starter rules and product scenarios files"
+    }
+  ]
+}

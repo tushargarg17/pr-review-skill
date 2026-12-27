@@ -12,13 +12,19 @@ Default depth is **in depth**. Treat any PR touching money, auth, permissions, p
 
 ## Project context (read first)
 
+Installed as a plugin? First create any missing project files (existing ones are never changed). If the script isn't there (manual install), skip this step:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/setup-project-files.sh"
+```
+
 Before reviewing, load project-specific inputs if they exist. They are the source of truth and override anything generic below:
 
 - `CLAUDE.md` / `AGENTS.md` — stack constraints and conventions.
 - `.pr-review/rules.md` — team review rules and recurring reviewer patterns (see `examples/rules.example.md`).
 - `.pr-review/scenarios.md` — living list of product flows (see `examples/scenarios.example.md`).
 
-If none exist, infer conventions from the surrounding code and say so in the report.
+If none exist, or the `.pr-review/` files are still blank starters (only headings and comments), infer conventions from the surrounding code and say so in the report.
 
 ## Hard rules
 

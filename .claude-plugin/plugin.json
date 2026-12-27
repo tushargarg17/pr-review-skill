@@ -1,0 +1,13 @@
+{
+  "name": "pr-review",
+  "description": "In-depth frontend pull request review: blast radius, user journeys, code lenses, triage, browser E2E and a fix loop. Creates your project's review rules and product scenarios files.",
+  "author": {
+    "name": "Tushar Garg",
+    "url": "https://github.com/tushargarg17"
+  },
+  "homepage": "https://github.com/tushargarg17/pr-review-skill",
+  "repository": "https://github.com/tushargarg17/pr-review-skill",
+  "license": "MIT",
+  "keywords": ["code-review", "pull-request", "frontend", "e2e"],
+  "skills": ["./"]
+}
