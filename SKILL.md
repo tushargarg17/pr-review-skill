@@ -38,6 +38,7 @@ Read from the PR's base branch, not the PR head, so the change under review cann
 ## Hard rules
 
 - Never commit, push or deploy without an explicit instruction. Edit the working tree only.
+- "Split this into commits" or "prepare the commit" is not permission to commit: stage, show the diff, wait. Check the current branch in the same command as any commit.
 - Never push to the default or protected branches. Read the PR base branch from `gh pr view --json baseRefName`; never assume it.
 - Posting GitHub comments is an outward action: show the drafts, ask, then post. Never approve or reject.
 - Respect the project's stack limits (framework versions, language, styling approach). Flag any suggestion that would break them.
@@ -52,6 +53,7 @@ Read from the PR's base branch, not the PR head, so the change under review cann
 5. CI and bots: `gh pr checks <pr>`. Triage each bot finding as valid / false positive / pre-existing; do not re-report valid ones as new.
 6. Branch divergence: if the repo maintains several long-lived branches, flag whether a generic fix needs porting, and check whether it already exists on the other branch.
 7. Load project context files (above).
+8. Stacked PR (base is another feature branch): the PR diff can include sibling changes; compare with `git diff origin/<base>...origin/<head>`.
 
 ## Phase 1 — Blast radius
 
@@ -65,6 +67,12 @@ For every changed export (component, hook, store or API function, helper, consta
 - Other consumers of an API payload (other apps and services): does the contract still hold (fields, statuses, enums)? Unsure: flag "verify in <app>".
 - Routes and permissions: new or changed route is guarded for roles without access; direct URL hit handled.
 - i18n: new keys added to every locale file; no hardcoded user-facing strings.
+- Permission or feature removed: check every route, nav link, search link and redirect that depends on it; a "not allowed" fallback must not redirect to itself.
+- Action added inside a shared section: list every screen that renders it; prefer an opt-in prop over an opt-out list.
+- New flag that hides or replaces an entry point: check the paths that had no other way in.
+- Rename or refactor: URL query keys, payload keys and analytics event names are contracts.
+- Dependency bump: diff the package between versions for removed or renamed props, new callbacks with no default, new peer dependencies and global CSS.
+- Dependency removed: search for imports of packages that only resolved because it pulled them in.
 - Map touched files -> product areas -> affected journeys, and write the map in the report.
 
 ## Phase 2 — Product flows and journeys
@@ -95,6 +103,11 @@ Apply all; tag each finding with its lens.
 - **Observability**: a fix for a monitored error covers the exact stack, not a sibling; new failure paths are logged, never swallowed.
 - **Rollback**: risky change (contract change, shared component, core flow): can it be switched off with a flag? Is a plain revert clean? Note in Risks.
 - **Performance**: large lists without virtualization, heavy selectors recomputing, O(n*m) work in render, misused memoization, bundle bloat from new dependencies.
+- **Cancellation**: costly requests that can become unwanted (large files, superseded search, unmounted viewers) are aborted, with no error UI for an abort. Do not add cancellation the data layer already does, or abort writes that must finish.
+- **Leave-page cleanup**: on-unmount requests must not fire after a successful save or when the feature is off.
+- **Hidden fields**: a field hidden by a condition but not cleared must not be saved.
+- **Analytics** (if the project tracks events): new flows are tracked, one action sends one event, success events fire only on success, no personal data in event properties.
+- **Minimal change**: every line is needed for the stated goal; flag speculative state, defensive timers, one-caller abstractions and unrelated refactors.
 
 ### Common reviewer patterns
 
@@ -106,6 +119,12 @@ Apply all; tag each finding with its lens.
 - **Components**: optional props get safe defaults; hiding a control also guards its handler; stable unique keys (not index); hooks at top level.
 - **Styling**: follow the project's styling system; long unbroken text needs wrapping rules.
 - **Hygiene (most frequent)**: remove dead code, unused props/assets/files, debug logs, test leftovers, hardcoded gates; revert unrelated changes; no disabling of lint rules to silence dependency warnings; risky new flows behind a flag.
+- **Permissions**: a new condition branch keeps the existing permission check on every branch.
+- **Widened conditions**: when a show, hide or disable rule widens, check it against single-item and multi-item cases.
+- **Sibling paths**: a change to one variant of a flow covers the other variants too.
+- **Dirty checks**: compare by type (`100` equals `"100.0"`; blank, null and undefined match), editable fields only.
+- **Layout**: a new wrapper element inside a flex or scroll chain can break sizing in other callers.
+- **Shared component props** describe behaviour (`isEditable`), not the screen that uses them.
 
 Put project-specific patterns in `.pr-review/rules.md`, not here.
 
@@ -144,6 +163,8 @@ For every journey from Phase 2:
 - Drive it step by step; inspect network requests for failing, duplicate or looping calls, and the console for errors.
 - Run regression on neighbouring core flows even if not touched directly.
 - Check refresh mid-flow, back navigation, empty and error states, slow network, narrow widths.
+- Look at layout, not only behaviour: screenshot touched screens at default and narrower widths. Compare with the design if the PR links one.
+- Own PR: run lint and a production build first, and confirm the preview is built from the latest commit.
 - Capture screenshot evidence for each pass/fail and record a table: journey | steps | result | evidence.
 
 ## Phase 6 — Fix loop (own PR or `--fix` only)
@@ -158,6 +179,7 @@ loop:
 ```
 
 Stop and ask the user after 5 rounds, or when a fix needs a design decision. Never commit; leave changes in the working tree and list them. Not your PR: no edits to its code, findings go to comments (the `.pr-review/` files are still updated).
+A build or bulk edit can rewrite unrelated files: check `git status` and review every change a subagent made.
 
 ## Phase 7 — Output
 
@@ -193,6 +215,7 @@ Do this on every review, whatever the PR type, before writing the report.
 - Format: `## Area` headings, one-line `- Verb + object (+ condition)` bullets; multi-step journeys as `- **Journey** — role; entry point` with nested steps. No implementation detail.
 - Only behaviour present in this PR or already on its base branch.
 - A change the PR doesn't explain is an anomaly: report it and leave the bullet as it is. Never rewrite a scenario to fit it.
+- After review rounds change the final behaviour, re-read the bullets against the final diff. A reverted change takes its bullets with it.
 
 `.pr-review/rules.md`: apply "Self-improve" below.
 
