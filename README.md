@@ -98,8 +98,8 @@ With the plugin, use `/mergeproof:pr-review`. With a manual install, use `/pr-re
 
 The skill is generic. Project knowledge goes in two optional files in your repo, which it loads before reviewing (the plugin creates starters, and the first review fills them in):
 
-- `.pr-review/rules.md` — your stack limits, conventions and recurring reviewer patterns. See [`examples/rules.example.md`](examples/rules.example.md).
-- `.pr-review/scenarios.md` — a living list of product flows used to map diffs to journeys. See [`examples/scenarios.example.md`](examples/scenarios.example.md).
+- `.pr-review/rules.md` — your stack limits, conventions and recurring reviewer patterns.
+- `.pr-review/scenarios.md` — a living list of product flows used to map diffs to journeys.
 
 Every review also:
 
@@ -118,7 +118,7 @@ The updates stay uncommitted so you can check them. Lessons are saved in your pr
 
 ## Contributing
 
-Issues and PRs welcome. Keep `SKILL.md` project-agnostic: anything specific to one stack or company belongs in the example rules file.
+Issues and PRs welcome. Keep `SKILL.md` project-agnostic: anything specific to one stack or company belongs in your project's `.pr-review/rules.md`.
 
 ## License
 

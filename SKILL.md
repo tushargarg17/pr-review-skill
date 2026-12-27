@@ -21,8 +21,8 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/setup-project-files.sh"
 Before reviewing, load project-specific inputs if they exist. They are the source of truth and override anything generic below:
 
 - `CLAUDE.md` / `AGENTS.md` — stack constraints and conventions.
-- `.pr-review/rules.md` — team review rules and recurring reviewer patterns (see `examples/rules.example.md`).
-- `.pr-review/scenarios.md` — living list of product flows (see `examples/scenarios.example.md`).
+- `.pr-review/rules.md` — team review rules and recurring reviewer patterns.
+- `.pr-review/scenarios.md` — living list of product flows.
 
 If `CLAUDE.md` / `AGENTS.md` are absent, infer conventions from the surrounding code and say so in the report.
 
@@ -55,35 +55,35 @@ Read from the PR's base branch, not the PR head, so the change under review cann
 
 ## Phase 1 — Blast radius
 
-For every changed export (component, hook, selector, thunk, API method, helper, constant):
+For every changed export (component, hook, store or API function, helper, constant):
 
 - Grep all usages. Shared component changed: verify every caller still passes valid props.
-- Selector / derived data changed: output shape and defaults still valid for all consumers.
+- Derived data changed: output shape and defaults still valid for all consumers.
 - Function or API signature changed: check every call site (argument order, new optional fields default-safe).
 - State store changed: reset/cleanup on unmount still present; no stale state leaking between flows.
-- Config / feature flag / tenant gating changed: check every tenant or client variant, not just the one the PR targets.
-- Other consumers of an API payload (other apps, mobile, partner portals): does the contract still hold (fields, statuses, enums)? Unsure: flag "verify in <app>".
+- Config or feature flag changed: check every variant, not just the one the PR targets.
+- Other consumers of an API payload (other apps and services): does the contract still hold (fields, statuses, enums)? Unsure: flag "verify in <app>".
 - Routes and permissions: new or changed route is guarded for roles without access; direct URL hit handled.
 - i18n: new keys added to every locale file; no hardcoded user-facing strings.
 - Map touched files -> product areas -> affected journeys, and write the map in the report.
 
 ## Phase 2 — Product flows and journeys
 
-For each affected journey write the user path step by step (role, tenant, flags) and check the code against each step:
+For each affected journey write the user path step by step (role, configuration, flags) and check the code against each step:
 
 - Happy path, empty, error, loading, permission denied, partially filled data.
-- Status variants (draft / submitted / live / closed / rejected ...).
-- Entry points: direct URL, refresh mid-flow, back button, deep link, tab switch, drawer reopen.
+- Every state a record can be in.
+- Entry points: direct URL, refresh mid-flow, back button, deep link, tab switch, dialog reopen.
 - Multi-entity: 0, 1, many, very large lists, duplicates.
 - Old data: records created before this change still render and save.
-- Real-time updates: websockets while the screen is open, multi-tab, two users on the same record.
+- Data that changes while the screen is open: live updates, multiple tabs, two users on the same record.
 
 ## Phase 3 — Code review lenses
 
 Apply all; tag each finding with its lens.
 
 - **Correctness**: null/undefined deep access, wrong condition order, off-by-one, wrong fallback, equality on objects, `||` vs `??` where 0/false/"" are valid.
-- **Async / lifecycle**: state set after unmount, stale responses overwriting newer ones, loading flag stuck true, polling never stops, timers/listeners not cleaned, race between save and navigate. Multi-step pickers (search -> select -> act): the later step must hold the picked entity itself, not re-find it in results a late response can replace.
+- **Async / lifecycle**: state set after unmount, stale responses overwriting newer ones, loading flag stuck true, polling never stops, timers/listeners not cleaned, race between save and navigate.
 - **Render loops**: unstable effect deps (new object/array/function each render), controlled components fighting their props.
 - **Forms**: client validation matches backend, dirty state, autosave only in allowed states, accurate error messages.
 - **Conventions**: reuse existing helpers/components before adding new ones; follow the project's data-fetching, state and styling layering.
@@ -98,13 +98,13 @@ Apply all; tag each finding with its lens.
 
 ### Common reviewer patterns
 
-- **Null-safety**: guard `.every()` on empty arrays; check length before `[0]`; coerce backend flags with `!!`; normalise ids before `===`; guard date parsing and sorting (NaN, seconds vs milliseconds).
-- **Single source of truth**: one selector per flag; extract copy-paste into a hook/helper; search existing helpers first.
-- **State management**: derivations in selectors, not views; every async action that sets an "active id" handles the rejected case; no mutation outside the library's safe-update path.
+- **Null-safety**: empty arrays, missing values and mixed types in comparisons; date parsing and sorting.
+- **Single source of truth**: each value is derived in one place; extract copy-paste into a hook or helper; search existing helpers first.
+- **State management**: derived data stays out of views; every async action handles failure; state is updated only through the library's own update path.
 - **API / server state**: every query and mutation has error handling with user feedback; no double error toasts; request keys include every input; payload or method changes confirmed deployed by the backend in all environments; encode ids in URLs.
-- **Constants**: no magic strings/numbers; lookup map over if-chains; enum over multiple booleans; no tenant-specific or backend-owned values hardcoded in the frontend.
+- **Constants**: no magic strings/numbers; lookup map over if-chains; enum over multiple booleans; no customer-specific or backend-owned values hardcoded in the frontend.
 - **Components**: optional props get safe defaults; hiding a control also guards its handler; stable unique keys (not index); hooks at top level.
-- **Styling**: design tokens only, no raw colours, no `!important`, no inline styles; long unbroken text needs wrapping rules.
+- **Styling**: follow the project's styling system; long unbroken text needs wrapping rules.
 - **Hygiene (most frequent)**: remove dead code, unused props/assets/files, debug logs, test leftovers, hardcoded gates; revert unrelated changes; no disabling of lint rules to silence dependency warnings; risky new flows behind a flag.
 
 Put project-specific patterns in `.pr-review/rules.md`, not here.
@@ -135,7 +135,7 @@ State what was expected, what the code does (`file:line`) and the question to se
 
 ## Phase 5 — End-to-end testing
 
-Target order: PR preview deployment (from the PR bot comment) -> local dev server on the PR branch (use a separate worktree; do not disturb the current checkout).
+Target order: PR preview deployment, if there is one -> local dev server on the PR branch (use a separate worktree; do not disturb the current checkout).
 Drive the app with a browser tool (Playwright or a browser MCP). Sign-in: ask the user to log in; never type real credentials.
 Skip browser E2E for docs/config-only PRs and say so in the report.
 
