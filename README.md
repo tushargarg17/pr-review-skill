@@ -1,4 +1,4 @@
-# pr-review-skill
+# Mergeproof
 
 An in-depth **frontend** code review skill for pull requests, built for [Claude Code](https://claude.com/claude-code). It goes beyond a diff read: it maps the blast radius of a change, walks the affected user journeys, applies a fixed set of code-review lenses, separates bugs the PR introduced from ones that already existed, optionally drives the app in a browser, and can fix and retest until no medium-or-higher issues remain.
 
@@ -13,7 +13,7 @@ An in-depth **frontend** code review skill for pull requests, built for [Claude 
 | 4. Triage | PR-introduced vs pre-existing, reachability, severity (Critical to Low) |
 | 5. End-to-end | Drive the preview or local build in a browser; record evidence |
 | 6. Fix loop | Fix, lint, retest until clean (own PR or `--fix` only) |
-| 7. Output | Structured report, optional PR description refresh, optional inline comments |
+| 7. Output | Anomalies first, project files updated, structured report, optional PR description refresh, optional inline comments |
 
 ## Install
 
@@ -25,7 +25,7 @@ In a Claude Code session:
 
 ```
 /plugin marketplace add tushargarg17/pr-review-skill
-/plugin install pr-review@pr-review-skill
+/plugin install mergeproof@pr-review-skill
 ```
 
 Then start a new session in your project (or run `/clear`). The plugin creates these two files at the root of the git repository if they are missing:
@@ -33,12 +33,12 @@ Then start a new session in your project (or run `/clear`). The plugin creates t
 - `.pr-review/rules.md`
 - `.pr-review/scenarios.md`
 
-Fill them in and commit them. Claude Code has no hook that runs at install time, so the files appear at the next session start, or on your first review if that comes first. Existing files are never overwritten. Nothing is created outside a git repository.
+Your first review fills them in from your code; check them and commit them. Claude Code has no hook that runs at install time, so the files appear at the next session start, or on your first review if that comes first. Existing files are never overwritten. Nothing is created outside a git repository.
 
 With the plugin installed for your user, this happens in every git repository you open with Claude Code. To limit it to one project, install with `--scope project` or `--scope local` from your shell:
 
 ```bash
-claude plugin install pr-review@pr-review-skill --scope local
+claude plugin install mergeproof@pr-review-skill --scope local
 ```
 
 The setup script needs `bash` and `git` (on Windows, Git for Windows provides both).
@@ -46,15 +46,15 @@ The setup script needs `bash` and `git` (on Windows, Git for Windows provides bo
 Run a review on any PR:
 
 ```
-/pr-review:pr-review 1234
+/mergeproof:pr-review 1234
 ```
 
 To update or remove:
 
 ```bash
 claude plugin marketplace update pr-review-skill
-claude plugin update pr-review@pr-review-skill
-claude plugin uninstall pr-review@pr-review-skill
+claude plugin update mergeproof@pr-review-skill
+claude plugin uninstall mergeproof@pr-review-skill
 ```
 
 ### Manual install
@@ -78,13 +78,13 @@ cp SKILL.md ~/.claude/skills/pr-review/SKILL.md
 
 ## Usage
 
-With the plugin, use `/pr-review:pr-review`. With a manual install, use `/pr-review`.
+With the plugin, use `/mergeproof:pr-review`. With a manual install, use `/pr-review`.
 
 ```
-/pr-review:pr-review 1234
-/pr-review:pr-review https://github.com/acme/app/pull/1234 --comment
-/pr-review:pr-review --fix            # review and fix your current branch's PR
-/pr-review:pr-review 1234 --quick     # skip browser E2E
+/mergeproof:pr-review 1234
+/mergeproof:pr-review https://github.com/acme/app/pull/1234 --comment
+/mergeproof:pr-review --fix            # review and fix your current branch's PR
+/mergeproof:pr-review 1234 --quick     # skip browser E2E
 ```
 
 | Flag | Effect |
@@ -96,16 +96,21 @@ With the plugin, use `/pr-review:pr-review`. With a manual install, use `/pr-rev
 
 ## Make it yours
 
-The skill is generic. Project knowledge goes in two optional files in your repo, which it loads before reviewing (the plugin creates blank starters for you):
+The skill is generic. Project knowledge goes in two optional files in your repo, which it loads before reviewing (the plugin creates starters, and the first review fills them in):
 
 - `.pr-review/rules.md` — your stack limits, conventions and recurring reviewer patterns. See [`examples/rules.example.md`](examples/rules.example.md).
 - `.pr-review/scenarios.md` — a living list of product flows used to map diffs to journeys. See [`examples/scenarios.example.md`](examples/scenarios.example.md).
 
-The "Self-improve" step can fold lessons from human review comments back into `rules.md` over time.
+Every review also:
+
+- updates `scenarios.md` when the PR changes behaviour, and adds lasting lessons to `rules.md`;
+- lists **anomalies** at the top of the report: a change that contradicts a scenario or rule, a flow removed or changed without the PR saying so, or files that no longer match the code.
+
+The updates stay uncommitted so you can check them. Lessons are saved in your project's files, not in the skill, so plugin updates don't erase them.
 
 ## Safety defaults
 
-- The plugin's only automatic step is a short script (`scripts/setup-project-files.sh`) that creates the two blank `.pr-review/` files.
+- The plugin's only automatic step is a short script (`scripts/setup-project-files.sh`) that creates the two starter files in `.pr-review/`.
 - Never commits, pushes or deploys on its own.
 - Never approves or rejects a PR; comments are drafted and posted only after you say yes.
 - Never types real credentials during browser testing.

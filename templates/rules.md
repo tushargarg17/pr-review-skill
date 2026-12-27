@@ -1,7 +1,8 @@
 # Team review rules
 
 <!--
-Created by the pr-review plugin. Fill in what applies to this repo, then commit it.
+Created by the mergeproof plugin. The first review fills this in from the code and each
+review adds lasting lessons. Check it, edit it, then commit it.
 The review loads this file first, and what you write here overrides its defaults.
 Example: https://github.com/tushargarg17/pr-review-skill/blob/main/examples/rules.example.md
 -->

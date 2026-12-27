@@ -1,6 +1,7 @@
 {
-  "name": "pr-review",
-  "description": "In-depth frontend pull request review: blast radius, user journeys, code lenses, triage, browser E2E and a fix loop. Creates your project's review rules and product scenarios files.",
+  "name": "mergeproof",
+  "version": "1.0.0",
+  "description": "In-depth frontend pull request review: blast radius, user journeys, code lenses, triage, browser E2E and a fix loop. Keeps your project's review rules and product scenarios up to date and flags anomalies.",
   "author": {
     "name": "Tushar Garg",
     "url": "https://github.com/tushargarg17"

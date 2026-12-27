@@ -32,4 +32,4 @@ done
 
 [ -n "$created" ] || exit 0
 
-printf '{"systemMessage":"pr-review created:%s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"The pr-review plugin created these starter files in this repository:%s"}}\n' "$created" "$created"
+printf '{"systemMessage":"mergeproof created:%s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"The mergeproof plugin created these starter files in this repository:%s"}}\n' "$created" "$created"
