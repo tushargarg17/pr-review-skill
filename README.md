@@ -28,12 +28,14 @@ In a Claude Code session:
 /plugin install mergeproof@pr-review-skill
 ```
 
-Then start a new session in your project (or run `/clear`). The plugin creates these two files at the root of the git repository if they are missing:
+Then start a new session in your project (or run `/clear`).
+
+If your repository already has review rules or a product scenarios document, in any folder (for example `REVIEW.md`, `docs/review-guidelines.md`, `product-scenarios.md` or `user-flows.md`), the plugin uses and updates that one and creates no copy. Only for a kind you don't have does it create a blank starter at the root of the git repository:
 
 - `.pr-review/rules.md`
 - `.pr-review/scenarios.md`
 
-Your first review fills them in from your code, on the PR's branch; check them and commit them. If a later `git pull` says untracked `.pr-review/` files would be overwritten, delete your blank copies and pull again. Claude Code has no hook that runs at install time, so the files appear at the next session start, or on your first review if that comes first. Existing files are never overwritten. Nothing is created outside a git repository.
+Your first review fills a starter in from your code, on the PR's branch; check it and commit it. If a later `git pull` says untracked `.pr-review/` files would be overwritten, delete your blank copies and pull again. Claude Code has no hook that runs at install time, so the files appear at the next session start, or on your first review if that comes first. Existing files are never overwritten. Nothing is created outside a git repository.
 
 With the plugin installed for your user, this happens in every git repository you open with Claude Code. To limit it to one project, install with `--scope project` or `--scope local` from your shell:
 
@@ -100,21 +102,21 @@ With the plugin, use `/mergeproof:pr-review`. With a manual install, use `/pr-re
 
 ## Make it yours
 
-The skill is generic. Project knowledge goes in two optional files in your repo, which it loads before reviewing (the plugin creates starters, and the first review fills them in):
+The skill is generic. Project knowledge goes in two files in your repo, which it loads before reviewing. It uses the ones you already have; otherwise the plugin creates starters here, and the first review fills them in:
 
 - `.pr-review/rules.md` — your stack limits, conventions and recurring reviewer patterns.
 - `.pr-review/scenarios.md` — a living list of product flows used to map diffs to journeys.
 
 Every review also:
 
-- updates `scenarios.md` when the PR changes behaviour, and adds lasting lessons to `rules.md`;
+- updates the scenarios file when the PR changes behaviour, and adds lasting lessons to the rules file;
 - lists **anomalies** at the top of the report: a change that contradicts a scenario or rule, a flow removed or changed without the PR saying so, an edit to the rules or instruction files, or files that no longer match the code.
 
 The updates are made on the PR's branch, so they reach the base branch only when the PR merges. They stay uncommitted until you say to commit and push them. A PR is judged against the base branch's copy of those files, so it can't change its own rules. Lessons are saved in your project's files, not in the skill, so plugin updates don't erase them.
 
 ## Safety defaults
 
-- The plugin's only automatic step is a short script (`scripts/setup-project-files.sh`) that creates the two starter files in `.pr-review/`.
+- The plugin's only automatic step is a short script (`scripts/setup-project-files.sh`) that looks for your existing files and creates a starter in `.pr-review/` only for what you don't have.
 - A review you start runs `git` and `gh`, and may run your project's lint, build or dev server and drive a browser against your preview or local app. It can refresh the description of your own PR.
 - Never commits, pushes or deploys on its own.
 - Never approves or rejects a PR; comments are drafted and posted only after you say yes.
@@ -123,7 +125,7 @@ The updates are made on the PR's branch, so they reach the base branch only when
 
 ## Contributing
 
-Issues and PRs welcome. Keep `SKILL.md` project-agnostic: anything specific to one stack or company belongs in your project's `.pr-review/rules.md`.
+Issues and PRs welcome. Keep `SKILL.md` project-agnostic: anything specific to one stack or company belongs in your project's rules file.
 
 ## License
 
