@@ -33,7 +33,7 @@ Then start a new session in your project (or run `/clear`). The plugin creates t
 - `.pr-review/rules.md`
 - `.pr-review/scenarios.md`
 
-Your first review fills them in from your code; check them and commit them. Claude Code has no hook that runs at install time, so the files appear at the next session start, or on your first review if that comes first. Existing files are never overwritten. Nothing is created outside a git repository.
+Your first review fills them in from your code, on the PR's branch; check them and commit them. If a later `git pull` says untracked `.pr-review/` files would be overwritten, delete your blank copies and pull again. Claude Code has no hook that runs at install time, so the files appear at the next session start, or on your first review if that comes first. Existing files are never overwritten. Nothing is created outside a git repository.
 
 With the plugin installed for your user, this happens in every git repository you open with Claude Code. To limit it to one project, install with `--scope project` or `--scope local` from your shell:
 
@@ -61,21 +61,23 @@ claude plugin uninstall mergeproof@pr-review-skill
 
 ### Manual install
 
-Without the plugin, the command is `/pr-review` and no files are created for you.
+Without the plugin, the command is `/pr-review` and the starter files are not created when a session starts. Run these from your project's root.
 
 **As a slash command (per project):**
 
 ```bash
+git clone https://github.com/tushargarg17/pr-review-skill /tmp/mergeproof
 mkdir -p .claude/commands .claude/skills/pr-review
-cp SKILL.md .claude/skills/pr-review/SKILL.md
-cp .claude/commands/pr-review.md .claude/commands/pr-review.md
+cp /tmp/mergeproof/SKILL.md .claude/skills/pr-review/SKILL.md
+cp /tmp/mergeproof/.claude/commands/pr-review.md .claude/commands/pr-review.md
 ```
 
 **As a personal skill (all projects):**
 
 ```bash
+git clone https://github.com/tushargarg17/pr-review-skill /tmp/mergeproof
 mkdir -p ~/.claude/skills/pr-review
-cp SKILL.md ~/.claude/skills/pr-review/SKILL.md
+cp /tmp/mergeproof/SKILL.md ~/.claude/skills/pr-review/SKILL.md
 ```
 
 ## Usage
@@ -113,6 +115,7 @@ The updates are made on the PR's branch, so they reach the base branch only when
 ## Safety defaults
 
 - The plugin's only automatic step is a short script (`scripts/setup-project-files.sh`) that creates the two starter files in `.pr-review/`.
+- A review you start runs `git` and `gh`, and may run your project's lint, build or dev server and drive a browser against your preview or local app. It can refresh the description of your own PR.
 - Never commits, pushes or deploys on its own.
 - Never approves or rejects a PR; comments are drafted and posted only after you say yes.
 - Never types real credentials during browser testing.
