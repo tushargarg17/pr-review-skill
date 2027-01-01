@@ -1,5 +1,5 @@
 {
-  "description": "Create .pr-review/rules.md and .pr-review/scenarios.md in a git project if they are missing",
+  "description": "Create starter review rules and product scenarios files in a git project that has none",
   "hooks": {
     "SessionStart": [
       {
@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/setup-project-files.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/setup-project-files.sh\" --hook",
             "timeout": 15
           }
         ]
